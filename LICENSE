@@ -1,0 +1,47 @@
+PathPrefetch Dual-Scope License
+Copyright (c) 2026 Koko.
+
+This repository is an open-methodology and binary-distribution repository.
+It intentionally publishes architectural designs, engineering methodologies,
+sanitized algorithmic pseudocode, and official compiled mod releases, while
+keeping the full compilable source code private.
+
+===========================================================================
+1. Documentation, Diagrams & Sanitized Pseudocode (README.md, docs/*)
+===========================================================================
+
+Licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+International License (CC BY-NC-SA 4.0).
+
+You are free to:
+- Share: copy and redistribute the documentation in any medium or format
+  for non-commercial purposes.
+- Adapt: remix, transform, and build upon the methodology material for
+  non-commercial purposes.
+
+Under the following terms:
+- Attribution: You must give appropriate credit to Koko (PathPrefetch),
+  provide a link to this repository, and indicate if changes were made.
+- NonCommercial: You may not use the material for commercial purposes.
+- ShareAlike: If you remix, transform, or build upon the material, you must
+  distribute your contributions under the same license.
+
+Full license text: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+===========================================================================
+2. Compiled Mod Binary (PathPrefetch.tmod), Private Source Code & Assets
+===========================================================================
+
+All Rights Reserved.
+
+- Personal Gameplay Use: You are granted a non-exclusive, revocable license
+  to download and use official PathPrefetch.tmod releases in Terraria /
+  tModLoader strictly for personal, non-commercial gameplay.
+- Restrictions: You may NOT sell, repackage, redistribute modified binaries,
+  re-upload under another name, or reverse-engineer/repurpose any portion
+  of PathPrefetch to build automated gameplay bots, input-hijacking tools,
+  or competitive/malicious cheating frameworks.
+
+THE SOFTWARE AND DOCUMENTATION ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
