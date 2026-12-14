@@ -15,7 +15,7 @@
 
 ---
 
-## 视觉效果一览（v0.7.7）
+## 视觉效果一览（v0.7.8）
 
 ### 1. 通用 Boss 状态机机制读条与随机盲测实录
 一眼读懂 **`[P1/P2/P3]` 阶段 + `蓄力 / 出招 / 转阶段` 中性状态 + 完整招式 + 2 步去重连招链**（覆盖原版、大熊星座及从未特化调教过的随机盲抽模组 Boss）：
@@ -23,7 +23,7 @@
 ![Universal Boss FSM Mechanic Cast Bar & Blind-Test Strip](docs/assets/fsm_movelist_and_blind.png)
 
 ### 2. 右键赛博朋克快捷设置浮窗 & 满算档位锁定
-左键开关、长按 `0.8s` 拖动锁位、**右键一键弹出赛博快捷设置浮窗**（含 4 卡实时动画预设、三色圆点配色切换、动作进度条位置/开关、常用 LED 开关与全交互点击音效；预测永久锁定满算最高档位，去掉多余挡位变量）：
+左键开关、长按 `0.8s` 拖动锁位、**右键一键弹出赛博快捷设置浮窗**（含 4 卡实时动画预设、三色圆点配色切换、**4 档预测类型筛选、0~120 帧可拖动滑条**、动作进度条位置/开关、常用 LED 开关与全交互点击音效；刷新频率与弹幕追踪池仍永久锁定满算最高档位）：
 
 ![Right-Click Cyberpunk Quick-Settings Popup](docs/assets/quick_settings_popup.png)
 
@@ -36,7 +36,7 @@
 
 ## 安装方式（GitHub Release 直装）
 
-1. 前往本仓库右侧 [**Releases**](https://github.com/dyx3364738934-dev/Terraria-PathPrefetch/releases) 页面，下载最新版 **`PathPrefetch.tmod`**（当前推荐：`v0.7.7`）。
+1. 前往本仓库右侧 [**Releases**](https://github.com/dyx3364738934-dev/Terraria-PathPrefetch/releases) 页面，下载最新版 **`PathPrefetch.tmod`**（当前推荐：`v0.7.8`）。
 2. 将 `PathPrefetch.tmod` 放入本机 tModLoader 模组目录：
    - **Windows**：`文档\My Games\Terraria\tModLoader\Mods\`
    - **Linux**：`~/.local/share/Terraria/tModLoader/Mods/`
@@ -52,9 +52,12 @@
 
 ---
 
-## 核心特性（v0.7.7）
+## 核心特性（v0.7.8）
 
 - **100% 零 Boss / 弹幕 ID 硬编码泛化架构**：不维护任何原版或模组 Boss 白名单；通过通用隔离推演、双种子确定性校验、双轴反事实玩家扰动、通用光束碰撞几何探测与离散状态签名自动适配原版与第三方大型模组（灾厄 Calamity、瑟银 Thorium、归途 Continent of Journey 等）。
+- **可调预测视野（0~120 帧，默认最大）与 4 档预测类型过滤（v0.7.8 新增）**：
+  - **预测帧数 (`0~120` 帧 / `0~2.0s`，默认满视野 `120` 帧)**：支持在 `ModConfig` 或右键赛博快捷设置浮窗中直接拖动滑条或步进微调；`0` 帧时零开销关闭全部未来路径前瞻，`1~120` 帧严格按设定帧数截断 Boss、衍生体、实时弹幕、未来弹幕与预警区。
+  - **4 档预测类型**：`全部`（默认）、`仅Boss`（仅预测 Boss 与部位，跳过全部弹幕与光束）、`仅弹幕`（仅预测弹幕与扫射激光，隐藏 Boss 本体轨）、`仅高伤`（自动按泰拉瑞亚普通 `2x` / 专家 `4x` / 大师 `6x` 弹幕实伤倍率与玩家最大生命百分比 `HighDamageThresholdPercent` 跨全流程自适应过滤低伤杂弹）。
 - **双层泛化自定义特效静默与网络零泄漏（v0.7.7 新增）**：
   - 推演窗口内除拦截原版 `Dust` / `Gore` / `ParticleOrchestrator` / 光照 / 音效 / 震屏外，自动以无头服务端语义静默所有遵守 tModLoader 联机规范的第三方自定义粒子池、滤镜与震屏，并同步封锁全部原版与模组网络发包/回环路径；**不写任何单个模组粒子白名单**，同时保证异常安全无条件还原客户端状态。
   - 为绕过服务端判断的自建粒子池与自定义特效提供标准零 GC `Mod.Call` 委托接口，一行代码即可在总入口防提前触发。
