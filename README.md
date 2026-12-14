@@ -15,7 +15,7 @@
 
 ---
 
-## 视觉效果一览（v0.7.6）
+## 视觉效果一览（v0.7.7）
 
 ### 1. 通用 Boss 状态机机制读条与随机盲测实录
 一眼读懂 **`[P1/P2/P3]` 阶段 + `蓄力 / 出招 / 转阶段` 中性状态 + 完整招式 + 2 步去重连招链**（覆盖原版、大熊星座及从未特化调教过的随机盲抽模组 Boss）：
@@ -36,7 +36,7 @@
 
 ## 安装方式（GitHub Release 直装）
 
-1. 前往本仓库右侧 [**Releases**](https://github.com/dyx3364738934-dev/Terraria-PathPrefetch/releases) 页面，下载最新版 **`PathPrefetch.tmod`**（当前推荐：`v0.7.6`）。
+1. 前往本仓库右侧 [**Releases**](https://github.com/dyx3364738934-dev/Terraria-PathPrefetch/releases) 页面，下载最新版 **`PathPrefetch.tmod`**（当前推荐：`v0.7.7`）。
 2. 将 `PathPrefetch.tmod` 放入本机 tModLoader 模组目录：
    - **Windows**：`文档\My Games\Terraria\tModLoader\Mods\`
    - **Linux**：`~/.local/share/Terraria/tModLoader/Mods/`
@@ -52,9 +52,12 @@
 
 ---
 
-## 核心特性（v0.7.6）
+## 核心特性（v0.7.7）
 
 - **100% 零 Boss / 弹幕 ID 硬编码泛化架构**：不维护任何原版或模组 Boss 白名单；通过通用隔离推演、双种子确定性校验、双轴反事实玩家扰动、通用光束碰撞几何探测与离散状态签名自动适配原版与第三方大型模组（灾厄 Calamity、瑟银 Thorium、归途 Continent of Journey 等）。
+- **双层泛化自定义特效静默与网络零泄漏（v0.7.7 新增）**：
+  - 推演窗口内除拦截原版 `Dust` / `Gore` / `ParticleOrchestrator` / 光照 / 音效 / 震屏外，自动以无头服务端语义静默所有遵守 tModLoader 联机规范的第三方自定义粒子池、滤镜与震屏，并同步封锁全部原版与模组网络发包/回环路径；**不写任何单个模组粒子白名单**，同时保证异常安全无条件还原客户端状态。
+  - 为绕过服务端判断的自建粒子池与自定义特效提供标准零 GC `Mod.Call` 委托接口，一行代码即可在总入口防提前触发。
 - **通用 Boss 状态机机制读条**：
   - 原生贴合 Boss 血条上方（支持切换玩家脚下或关闭），采用 1:1 程序化 9-Slice 赛博朋克切角视觉体系。
   - 左侧展示算法识别的阶段徽标（`P1 / P2 / P3+`）与中性状态标签（`蓄力 / 出招 / 转阶段`，无瞎猜动词）。
@@ -86,7 +89,50 @@
 ## 联机与第三方模组兼容性
 
 - **多人联机**：纯客户端生效，服务端无需安装。确定性弹幕、激光与同步 `ai[0..3]` 招式表现稳定；对强依赖服务端私有 `localAI[]` 或未同步随机数的招式会自动降噪隐藏，绝不画误导条。
-- **第三方大型模组**：零 `ILHook`、零存档侵入；若个别模组 Boss 在 `AI()` 内访问未保护的私有静态全局状态触发异常，单类实体连续报错 3 次后会自动安全隔离，保障主循环稳定。
+- **第三方大型模组**：零 `ILHook`、零存档侵入；推演作用域内自动屏蔽遵循联机规范的第三方自定义粒子与网络发包；若个别模组 Boss 在 `AI()` 内访问未保护的私有静态全局状态触发异常，单类实体连续报错 3 次后会自动安全隔离，保障主循环稳定。
+
+---
+
+## 模组开发者接入：`Mod.Call` 推演状态查询（v0.7.7 新增）
+
+如果你的模组使用**绕过原版 `Dust` 且未判断 `Main.dedServ` / `NetmodeID.Server` 的自定义粒子池、自定义拖尾或屏幕特效**，可以在粒子/特效总入口接入 `PathPrefetch` 的 `Mod.Call` 状态查询，彻底避免影子预演提前生成视觉特效：
+
+| `Mod.Call` 命令（大小写不敏感） | 返回类型 | 说明 |
+|---|---|---|
+| `"IsSimulating"` | `bool` | 当前主线程是否正处于任意影子预演中（NPC/Boss、弹幕或激光探测） |
+| `"IsSimulatingNpc"` | `bool` | 当前是否正在提前推演 NPC / Boss |
+| `"IsSimulatingProjectile"` | `bool` | 当前是否正在提前推演弹幕 / 光束 |
+| `"GetIsSimulatingDelegate"` | `Func<bool>` | **推荐**：返回静态缓存的零 GC 查询委托（别名 `"GetSimulatingDelegate"`） |
+| `"GetIsSimulatingNpcDelegate"` | `Func<bool>` | 返回静态缓存的 NPC 推演查询委托（零装箱、零堆分配） |
+| `"GetIsSimulatingProjectileDelegate"` | `Func<bool>` | 返回静态缓存的弹幕推演查询委托（零装箱、零堆分配） |
+
+### 推荐接入示例（5 行，零强依赖、零 GC 开销）
+
+在 `ModSystem` 中缓存一次委托，切勿在高频粒子生成函数里每帧反复 `mod.Call(...)` 造成装箱：
+
+```csharp
+public sealed class MyParticleSystem : ModSystem
+{
+    private static Func<bool> _isPathPrefetchSimulating;
+
+    public override void PostSetupContent()
+    {
+        if (ModLoader.TryGetMod("PathPrefetch", out Mod pp)
+            && pp.Call("GetIsSimulatingDelegate") is Func<bool> getter)
+            _isPathPrefetchSimulating = getter;
+    }
+
+    public override void Unload() => _isPathPrefetchSimulating = null; // 热重载时务必置空释放引用
+
+    public static void SpawnCustomParticle(/* ... */)
+    {
+        if (_isPathPrefetchSimulating?.Invoke() == true)
+            return;
+
+        // 正常入池逻辑...
+    }
+}
+```
 
 ---
 
